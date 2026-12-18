@@ -141,7 +141,7 @@ function resetLink(){
 async function openInk(){
  if(opening)return;opening=true;
  try{
-  idx=$('calc').hidden?day:30+cIndex;doc=await loadPage(idx);const d=D[idx-1];
+  idx=!$('cs').hidden?66+csIndex:$('calc').hidden?day:30+cIndex;doc=await loadPage(idx);const d=D[idx-1];
   put('saveWhere','交卷只存此浏览器 · 默认不含草稿 · 从纸边滑动');put('inkDay',labelOf(idx));put('inkTitle',d[0]+'　·　点击收起或展开题目');put('inkText',d[4]);put('reviewDay',labelOf(idx)+'　交卷与反馈');put('reviewQuestion',d[4]);
   $('markupNotes').value='';$('review').hidden=true;$('inkQuestion').open=true;
   $('outbox').hidden=$('sentToast').hidden=true;document.body.classList.add('inked');document.querySelector('body > header').inert=true;document.querySelector('body > .wrap').inert=true;
@@ -152,9 +152,9 @@ async function openInk(){
 }
 function closeInk(){
  end();root.hidden=true;document.body.classList.remove('inked');document.querySelector('body > header').inert=false;document.querySelector('body > .wrap').inert=false;
- resetLink();clearProofs();$(idx>30?'calcInk':'startInk').focus({preventScroll:true})
+ resetLink();clearProofs();$(idx>66?'csInk':idx>30?'calcInk':'startInk').focus({preventScroll:true})
 }
-$('calcInk').onclick=$('startInk').onclick=openInk;$('inkExit').onclick=closeInk;
+$('csInk').onclick=$('calcInk').onclick=$('startInk').onclick=openInk;$('inkExit').onclick=closeInk;
 document.addEventListener('keydown',e=>{
  if(root.hidden||$('loginSheet').open||$('inkConfirm').open||e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;
  if(!$('outbox').hidden){if(e.key==='Escape'&&!queueBusy)$('outBack').click();return}
@@ -181,7 +181,7 @@ function buildProofs(){
  for(const k of ($('withScratch').checked?['a','s']:['a'])){
   doc[k].forEach((p,i)=>{
    const uri=raster(p);if(!uri)return;
-   const name=(idx>30?'Calc'+pad(idx-30):'Day'+pad(idx))+'-'+(k==='a'?'answer':'scratch')+'-'+(i+1)+'.png';
+   const name=(idx>66?'CS'+pad(idx-66):idx>30?'Calc'+pad(idx-30):'Day'+pad(idx))+'-'+(k==='a'?'answer':'scratch')+'-'+(i+1)+'.png';
    const label=names[k]+' · 第 '+(i+1)+' 页';
    const pic=document.createElement('img'),f=document.createElement('figure'),cap=document.createElement('figcaption'),download=document.createElement('a');
    pic.src=uri;pic.alt=label;pic.onclick=()=>pic.classList.toggle('zoom');download.className='download';download.textContent='保存 PNG';download.download=name;download.href=uri;
@@ -228,6 +228,8 @@ function showMarks(){
   else for(const [k,title] of Object.entries({transcript:'识别出的过程',uncertain:'需核对的符号',steps:'逐步检查',first_error:'首处错误或关键遗漏',hint:'下一步提示',practice:'同类巩固题'})){
    const h=document.createElement('h4'),p=document.createElement('p');h.textContent=title;p.textContent=item.result[k];if(k==='first_error')p.className='first';article.append(h,p)
   }
+  if(item.result)article.append(tutor({day:idx,result:item.result,id:item.jobId||item.chatId||[item.rev,item.time].join('/'),
+    pages:item.snapshot,getPages:item.jobId?async()=> (await jobs()).find(x=>x.id===item.jobId)?.payload.pages:null}))
   list.append(article)
  }
 }
@@ -247,7 +249,7 @@ $('grade').onclick=async()=>{
  const sent=idx,original=doc,rev=doc.revision,receipt={rev,time:new Date().toLocaleString('zh-CN'),pages:proofs.length};
  const payload={day:idx,notes:$('markupNotes').value,pages:proofs.map(({type,page,uri})=>({type,page,uri}))};
  busy=true;refreshSend();
- try{const data=await studyCloud.call('grade',payload);if(!data.result?.transcript)throw Error('未收到可读批改结果。');receipt.result=data.result}
+ try{const data=await studyCloud.call('grade',payload);if(!data.result?.transcript)throw Error('未收到可读批改结果。');receipt.result=data.result;receipt.chatId=crypto.randomUUID();receipt.snapshot=payload.pages.filter(p=>p.type==='a')}
  catch(e){receipt.error='本次批改未完成。'+e.message}
  finally{
   busy=false;original.marks.unshift(receipt);original.marks.length=Math.min(original.marks.length,5);
@@ -287,10 +289,10 @@ async function jobs(item){
  })
 }
 function toast(msg,success=false){
- put('sentText',msg);$('sentToast').hidden=false;$('sentNext').hidden=!success||idx===30||idx===D.length;put('sentNext',idx>30?'下一课 →':'下一天 →');$('sentBox').hidden=!success;
+ put('sentText',msg);$('sentToast').hidden=false;$('sentNext').hidden=!success||idx===30||idx===66||idx===D.length;put('sentNext',idx>30?'下一课 →':'下一天 →');$('sentBox').hidden=!success;
 }
 $('sentClose').onclick=()=>$('sentToast').hidden=true;
-$('sentNext').onclick=async()=>{if(idx===30||idx>=D.length)return;$('sentToast').hidden=true;edit();closeInk();if(idx>30){showCalc(idx-29);return}choose(idx+1);await openInk()};
+$('sentNext').onclick=async()=>{if(idx===30||idx===66||idx>=D.length)return;$('sentToast').hidden=true;edit();closeInk();if(idx>66){showCS(idx-65);return}if(idx>30){showCalc(idx-29);return}choose(idx+1);await openInk()};
 async function submitLocal(previewed){
  if(submitting||busy||queueBusy)return;
  end();submitting=true;$('submitNow').disabled=$('savePreview').disabled=true;
@@ -336,12 +338,12 @@ function drawBox(){
   if(r.notes){const t=document.createElement('p');t.textContent='补充　'+r.notes;details.append(t)}
   for(const pp of r.pages){
     const pic=document.createElement('img'),a=document.createElement('a');pic.loading='lazy';pic.alt=names[pp.type]+' '+pp.page;pic.src=pp.uri;
-    a.textContent='保存 '+pic.alt;a.href=pp.uri;a.download=(d>30?'Calc'+pad(d-30):'Day'+pad(d))+'-'+pp.type+pp.page+'-'+row.id+'.png';details.append(a,pic)
+    a.textContent='保存 '+pic.alt;a.href=pp.uri;a.download=(d>66?'CS'+pad(d-66):d>30?'Calc'+pad(d-30):'Day'+pad(d))+'-'+pp.type+pp.page+'-'+row.id+'.png';details.append(a,pic)
   }
   el.append(details);
   if(row.result){
-   const fb=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('div');s.textContent='查看本次 AI 批改与原式';fb.append(s,p);p.className='feedback';
-   p.textContent=['识别原式','需要核对','逐步检查','首处错误或遗漏','提示','巩固练习'].map((t,i)=>t+'\n'+row.result[['transcript','uncertain','steps','first_error','hint','practice'][i]]).join('\n\n');el.append(fb)
+   const fb=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('div');s.textContent='查看批改与原式 · 继续问 AI';fb.append(s,p);p.className='feedback';
+   p.textContent=['识别原式','需要核对','逐步检查','首处错误或遗漏','提示','巩固练习'].map((t,i)=>t+'\n'+row.result[['transcript','uncertain','steps','first_error','hint','practice'][i]]).join('\n\n');fb.append(tutor({day:d,id:row.id,result:row.result,pages:r.pages}));el.append(fb)
   }
   if(row.err){const p=document.createElement('p');p.style.color='#933519';p.textContent=row.err;el.append(p)}
   if(row.self){const undo=document.createElement('button');undo.textContent='恢复待批';undo.onclick=async()=>{if(queueBusy)return;await jobs({...withoutUI(row),self:false});await readBox()};el.append(undo)}
@@ -363,7 +365,7 @@ async function showBox(fromCourse=false){
  try{await readBox()}catch(e){put('outList','无法读取本机答卷，请检查浏览器存储权限。')}
  $('outBack').focus()
 }
-$('calcBox').onclick=$('openBox').onclick=()=>showBox(true);$('sentBox').onclick=$('boxFromPad').onclick=()=>showBox(false);
+$('csBox').onclick=$('calcBox').onclick=$('openBox').onclick=()=>showBox(true);$('sentBox').onclick=$('boxFromPad').onclick=()=>showBox(false);
 $('outBack').onclick=()=>{if(queueBusy)return;resetBatch();$('outbox').hidden=true;boxRows=[];$('outList').replaceChildren();if(boxFromCourse)closeInk()};
 $('allNew').onclick=()=>{for(const row of boxRows)row.pick.checked=!row.pick.disabled&&row.latest;resetBatch();updateBatch()};
 $('clearSelect').onclick=()=>{for(const row of boxRows)row.pick.checked=false;resetBatch();updateBatch()};
@@ -397,7 +399,7 @@ $('batchGrade').onclick=async()=>{
     const r=await studyCloud.call('grade',row.payload);
     if(!r.result?.transcript)throw Error('未能识别，请核对原稿。');
     row.result=r.result;delete row.err;await jobs(withoutUI(row));count++;
-    const book=await loadPage(d);book.marks.unshift({time:new Date().toLocaleString('zh-CN'),pages:row.payload.pages.length,rev:row.rev,result:r.result});
+    const book=await loadPage(d);book.marks.unshift({jobId:row.id,time:new Date().toLocaleString('zh-CN'),pages:row.payload.pages.length,rev:row.rev,result:r.result});
     book.marks.length=Math.min(5,book.marks.length);await saveOther(d,book)
    }catch(e){failed++;row.err=e.message;await jobs(withoutUI(row));break}
   }

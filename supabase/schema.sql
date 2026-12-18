@@ -6,7 +6,7 @@ create table public.studyink_owners (
 create table public.studyink_submissions (
   owner_id uuid not null default auth.uid() references public.studyink_owners(user_id) on delete cascade,
   item_id text not null check (item_id ~ '^[a-z0-9]{6,16}-[a-z0-9]{5,16}$'),
-  lesson smallint not null check (lesson between 1 and 48),
+  lesson smallint not null check (lesson between 1 and 86),
   sent_at bigint not null check (sent_at > 0),
   feedback jsonb check (jsonb_typeof(feedback)='object' and octet_length(feedback::text)<64000),
   primary key (owner_id,item_id)

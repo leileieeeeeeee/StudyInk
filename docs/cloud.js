@@ -92,10 +92,10 @@ const studyCloud = (() => {
   }
   async function call(action, payload) {
     await ensureLogin()
-    return request(func,{body:action==='status'?{action}:{...payload,action,requestId:crypto.randomUUID()},timeout:action==='grade'?122000:22000})
+    return request(func,{body:action==='status'?{action}:{...payload,action,requestId:crypto.randomUUID()},timeout:action==='status'?22000:122000})
   }
   const validId = v => typeof v==='string' && /^[a-z0-9]{6,16}-[a-z0-9]{5,16}$/.test(v)
-  const validPayload = a => a && Number.isInteger(a.day) && a.day>=1 && a.day<=48 && typeof a.notes==='string'
+  const validPayload = a => a && Number.isInteger(a.day) && a.day>=1 && a.day<=86 && typeof a.notes==='string'
     && a.notes.length<=600 && Array.isArray(a.pages) && a.pages.length>=1 && a.pages.length<=6
     && a.pages.some(p=>p.type==='a') && a.pages.every(p=>['a','s'].includes(p.type) &&
       Number.isInteger(p.page) && p.page>0 && p.page<=12 && typeof p.uri==='string' &&

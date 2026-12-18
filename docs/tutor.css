@@ -1,0 +1,12 @@
+.tutor{margin:12px 0 6px;padding:15px;border:1px solid #c6ded7;border-radius:12px;background:#f2f8f6;color:#163744;text-align:left;white-space:normal;line-height:1.6;font-size:15px}
+.tutorTitle,.chatActions,.quickQuestions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.tutorTitle small{font-size:13px}.tutorTitle strong{color:#08675e}
+.quickQuestions{margin:10px 0}
+.tutor .quickQuestions button,#ink .tutor .quickQuestions button{font-size:13px;padding:6px 10px;border:1px solid #b0d6cc;color:#135f55;min-height:34px;border-radius:15px;white-space:normal}
+.tutor .chatInput,#ink .tutor .chatInput{border:1px solid #b1c9c4;font:16px/1.5 inherit;font-family:inherit;font-size:16px;display:block;background:white;color:var(--ink);width:100%;min-height:74px;border-radius:9px;resize:vertical;box-sizing:border-box;padding:10px;margin:0}
+.chatActions{margin-top:9px}.chatActions button{margin-left:auto;min-width:86px}.chatActions label{font-size:14px;display:flex;align-items:center;gap:5px}
+.chatNotice{font-size:12px;color:#506664;display:block;margin-top:8px}
+.chatState{font-size:13px;color:#903e21;max-width:90%}.chatLog{max-height:min(50vh,430px);overflow:auto;overscroll-behavior:contain}
+.chatLog>div{width:fit-content;max-width:96%;border-radius:12px;padding:10px 13px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.chatLog .fromMe{background:#12675f;color:white;margin-left:auto;border-bottom-right-radius:2px}.fromTutor{background:white;border:1px solid #d8e6e3;border-top-left-radius:2px}
+@media print{.tutor{display:none!important}}

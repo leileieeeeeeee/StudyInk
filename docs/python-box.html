@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>StudyInk • Python</title>
+<script>
+// Each invocation uses a fresh opaque-origin worker. The parent passes code and test data only.
+onmessage=({source,data,origin})=>{
+  if(source!==parent || parent===self || self.origin!=='null' || origin!==location.origin || !data?.program)return
+  const runtime=data.engine.replaceAll('import.meta.url','self.location.href')
+    .replace('export default _createMicroPythonModule;', '').replace('export async function loadMicroPython','async function loadMicroPython')
+  const url=URL.createObjectURL(new Blob(['(async()=>{\n',runtime,'\n',data.driver,'\n})().catch(e=>postMessage({error:String(e)}))'],{type:'text/javascript'}))
+  const worker=new Worker(url)
+  const timer=setTimeout(()=>finish({error:'运行超时，请检查循环条件或递归终点。'}),4500)
+  function finish(result){
+    clearTimeout(timer)
+    worker.terminate()
+    URL.revokeObjectURL(url)
+    parent.postMessage(result,'*')
+  }
+  worker.onmessage=e=>finish(e.data)
+  worker.onerror=e=>finish({error:'无法启动本机 Python。'+(e.message||'请刷新后再试。')})
+  worker.postMessage({wasm:data.wasm,program:data.program,cases:data.cases})
+}
+</script>

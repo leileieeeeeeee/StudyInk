@@ -7,7 +7,7 @@ let day=1, complete=new Set();
 function localFail(){put("storeNote","此浏览器无法保存本地进度，请自行记录。练习和实验仍可使用。")}
 try{const saved=JSON.parse(localStorage.getItem(key)||"{}");if(Number.isInteger(saved.day)&&saved.day>=1&&saved.day<=30)day=saved.day;if(Array.isArray(saved.done))complete=new Set(saved.done.filter(i=>Number.isInteger(i)&&i>=1&&i<=30))}catch(e){localFail()}
 function save(){try{localStorage.setItem(key,JSON.stringify({day,done:[...complete]}))}catch(e){localFail()}}
-function view(id){["calc","study","lab","talk","map"].forEach(k=>$(k).hidden=k!==id);all("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===id)));window.scrollTo(0,0)}
+function view(id){["calc","study","lab","talk","map","path","code","cs","studio"].forEach(k=>$(k).hidden=k!==id);all("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===id)));window.scrollTo(0,0)}
 function drawProgress(){
   put("count",complete.size+" / 30");$("progress").value=complete.size;
   all("#days button").forEach((b,i)=>{const n=i+1;b.className=[complete.has(n)?"done":"",n===day?"here":""].join(" ");b.setAttribute("aria-current",n===day?"step":"false");b.setAttribute("aria-label","第"+n+"天 "+D[i][0]+(complete.has(n)?" 已完成":""))})
@@ -16,7 +16,7 @@ function choose(n){
  if(n<1||n>30)return;day=n;const data=D[n-1];
  put("stage","DAY "+pad(n)+" / 30　"+groups.find(g=>n>=g[0]&&n<=g[1])[2]);
  ["title","idea","explain","task","prompt","answer","oral","outcome"].forEach((k,i)=>put(k,data[i]));
- $("solution").open=false;$("jumpLab").hidden=![1,9,11,12,13,14,27,30].includes(n);
+ $("answerTalk").replaceChildren(tutor({day:n}));$("solution").open=false;$("jumpLab").hidden=![1,9,11,12,13,14,27,30].includes(n);
  $("prev").disabled=n===1;$("next").disabled=n===30;$("done").checked=complete.has(n);
  drawProgress();save();view("study")
 }

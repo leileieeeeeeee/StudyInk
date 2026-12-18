@@ -14,9 +14,11 @@ const payload = {day:31,notes:'',pages:[page]}
 const feedback = {transcript:'2² = 4',uncertain:'无',steps:'正确',first_error:'无',hint:'继续',practice:'f(3)'}
 const files = ['lessons','calculus','cloud','ink'].map(n=>read('docs/'+n+'.js'))
 const bank = JSON.parse(files[0].match(/const D=(.*), W=/)[1]).concat(JSON.parse(files[1].match(/const MATH=(.*);/)[1]))
+const cs=JSON.parse(read('docs/cs408.js').split('const CS = ')[1].split(';\nconst csSubjects')[0])
+bank.push(...cs.map(r=>[r[0],'','','',r[1],r[4]]))
 const server = read('supabase/functions/studyink-grade/index.ts')
-test("all 48 lessons match the server reference and every literal element id exists",()=>{
-  assert.equal(bank.length,48)
+test("all 86 lessons match the server reference and every literal element id exists",()=>{
+  assert.equal(bank.length,86)
   assert.deepEqual(JSON.parse(server.split("const lessons: string[][] = ")[1].split("\nconst fields")[0]),bank.map(r=>[r[0],r[4],r[5]]))
   const ids = new Set([...read('docs/index.html').matchAll(/ id="([^"]+)"/g)].map(x=>x[1]))
   for (const f of files) {
@@ -93,4 +95,30 @@ test("saving, restoring and syncing a batch result never contacts the model",asy
   await sync()
   assert.deepEqual(local.result,feedback)
   assert.equal(rows.length,1)
+})
+
+test("follow-ups carry only the selected question, optional handwriting and recent turns",async()=>{
+ let handler, body, calls=0
+ const fake=async (url,o)=>{
+   if(url.endsWith('/auth/v1/user'))return Response.json({id:'owner',email_confirmed_at:'yes'})
+   if(url.includes('studyink_owners'))return Response.json([{user_id:'owner'}])
+   if(url.endsWith('studyink_requests'))return new Response(null,{status:201})
+   calls++;body=JSON.parse(o.body)
+   return Response.json({status:'completed',output:[{type:'message',content:[{type:'output_text',text:'讲解'}]}]})
+ }
+ new Function('Deno','fetch',stripTypeScriptTypes(server))({env:{get:()=> 'mock'},serve:fn=>handler=fn},fake)
+ const send=(data,token='Bearer a.b.c')=>handler(new Request('https://example.invalid',{method:'POST',headers:{authorization:token},body:JSON.stringify({action:'ask',day:33,topic:'lesson',part:2,ask:'为什么要同乘？',history:[{q:'共轭？',a:'平方差'}],requestId:randomUUID(),...data})}))
+ assert.equal((await send({},'')).status,401)
+ for(const bad of [{ask:''},{history:Array(7).fill({q:'q',a:'a'})},{part:3},{day:87},{feedback:{}}])assert.equal((await send(bad)).status,400)
+ assert.equal(calls,0)
+ assert.equal((await (await send({})).json()).reply,'讲解')
+ assert.equal(body.store,false)
+ assert.equal(body.input.length,4)
+ const context=JSON.parse(body.input[0].content[0].text)
+ assert(context.question.startsWith('③')&&!context.question.includes('②'))
+ assert.equal(body.input[0].content.length,1)
+ assert.equal(body.input[2].content,'平方差')
+ assert.equal((await send({day:66,part:-1,feedback,pages:[page]})).status,200)
+ assert.equal(body.input[0].content[2].image_url,page.uri)
+ assert.deepEqual(JSON.parse(body.input[0].content[0].text).previousReview,feedback)
 })

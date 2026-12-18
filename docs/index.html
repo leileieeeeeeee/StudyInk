@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data: 'self'; connect-src https://jszwddbnryqumbyxopzh.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'self'; img-src data: 'self'; connect-src 'self' https://jszwddbnryqumbyxopzh.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="theme-color" content="#102f3e">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>StudyInk · 高数与 AI 自习室</title>
@@ -225,24 +225,86 @@ nav{overflow-x:auto}nav button{flex-shrink:0;white-space:nowrap}
 #calcAlt summary{font-size:15px}
 @media print{#calc .screen{display:none!important}}
 </style>
+<link rel="stylesheet" href="tutor.css?v=prep1">
+<link rel="stylesheet" href="academy.css?v=prep1">
 </head>
 <body>
 <header><div class="wrap">
 <div class="top"><div><div id="headK" class="k">STUDYINK &nbsp; / &nbsp; APPLIED AI</div>
 <h1 id="headTitle">StudyInk</h1><p id="headSub">30 天实践课　·　用一条尺寸，学会怎样验证一个模型</p></div>
+<svg class="drawing academyArt" width="225" height="104" viewBox="0 0 225 104" aria-hidden="true"><g transform="translate(32 10) skewY(-2)" fill="none" stroke="#a4e0d3" stroke-width="1.5"><path d="M-12 0H174M0 -8V96M-10 82H182M164 -9V92" opacity=".42"/><path d="M0 0H164V82H0ZM0 35H164M0 46H164M66 0V35M106 46V82"/><path d="M2 2H64V33H2Z" fill="#a4e0d3" opacity=".35"/><path d="M109 48H162V80H109Z" fill="#efba65" stroke="#efba65" opacity=".87"/><path d="M-16 40H129V60" stroke="#f9cc81" stroke-dasharray="4 3"/><circle cx="129" cy="60" r="4" fill="#fff"/></g></svg>
 <svg class="drawing math-only" width="222" height="100" viewBox="0 0 222 100" aria-label="二次函数和切线"><g fill="none"><path stroke="#739ba3" d="M12 82H210 M109 6V95"/><path d="M25 9 Q109 155 193 9" stroke="#96dfc9" stroke-width="2.5"/><path d="M114 95L202 21" stroke="#f3ba74" stroke-width="2"/></g><circle cx="149.7" cy="64.9" fill="#ffd594" r="4"/><text x="116" y="21" fill="#cce7e6" font-family="Georgia" font-size="17">y = x²</text></svg>
 <svg class="drawing ai-only" width="228" height="108" viewBox="0 0 228 108" role="img" aria-label="工程剖面示意图。两根管道之间的尺寸指向保温层外边缘。">
 <g fill="none" stroke="#9bc7cb" stroke-width="1.5"><circle cx="42" cy="65" r="32"/><circle cx="42" cy="65" r="23"/><circle cx="186" cy="65" r="32"/><circle cx="186" cy="65" r="23"/><path stroke-dasharray="7 4 2 4" d="M0 65H228 M42 24V106M186 24V106"/></g>
 <path fill="none" stroke="#ffcf86" stroke-width="1.6" d="M74 64V12 M154 64V12 M74 20H154 M82 16L74 20L82 24 M146 16L154 20L146 24"/><text x="114" y="43" text-anchor="middle" fill="#ffcf86" font-family="monospace" font-size="16">d ?</text></svg>
-</div><nav aria-label="学习区"><button data-view="calc" id="calcTab">高数复习</button><button data-view="study" aria-pressed="true">AI 30 天</button><button data-view="lab">阈值实验</button><button data-view="talk">项目表达</button><button data-view="map">知识地图</button></nav></div></header>
+</div><nav aria-label="学习区"><button data-view="path">30 天路线</button><button data-view="calc" id="calcTab">数学基础</button><button data-view="study" aria-pressed="true">AI 专题</button><button data-view="code">LeetCode</button><button data-view="cs">408 解答</button><button data-view="studio">设计工坊</button><button data-view="lab">阈值实验</button><button data-view="talk">项目表达</button><button data-view="map">知识地图</button></nav></div></header>
 <div class="wrap"><main>
+<div id="returnStrip" class="screen" hidden><button id="routeBack">← 今日路线</button><span id="routeNow"></span><button id="saveReview">＋ 加入复习</button></div>
+<section id="path" class="grid" hidden>
+<aside class="track">
+<div class="row"><b>30 天学习路线</b><strong id="pathCount"></strong></div>
+<progress id="pathMeter" max="30" value="0"></progress>
+<div id="dayGrid"></div>
+<button id="resumeDay" class="jump">定位到未完成的第一天</button>
+<div id="pathStats"></div>
+</aside>
+<article class="card daily">
+<div class="row"><span class="k" id="phase"></span><div class="pathMove"><button id="backDay" aria-label="前一天">←</button><select id="dayPick" aria-label="选择学习日"></select><button id="fwdDay" aria-label="后一天">→</button></div></div>
+<h2 id="dayTitle"></h2>
+<p class="sub" id="dayPurpose"></p>
+<div class="agenda" id="agenda"></div>
+<div class="project"><span class="k">DESIGN LAB　/　今日交付</span><h3 id="missionName"></h3><p id="mission"></p>
+<div class="row"><label><input id="missionDone" type="checkbox"> 已完成实战</label><button id="goStudio">打开设计工坊 →</button></div></div>
+<div class="row dayFoot"><button id="goReview">我的复习清单</button><button class="primary" id="nextPlan">下一天 →</button></div>
+<div id="reviewShelf" hidden></div>
+<p class="sub pathNote">建议每天 90–120 分钟，优先做每课第一题。小题测试通过或主动勾选后记录进度。学习记录保存在本机浏览器。</p>
+</article></section>
+<section id="cs" class="grid" hidden>
+<aside class="track"><div class="row"><b>408 解答训练</b><strong id="csTotal"></strong></div><div id="csList"></div></aside>
+<article class="card">
+<div class="row"><span id="csGroup" class="k"></span><button id="csBox">答卷箱 · 统一批改</button></div>
+<select id="csPick" aria-label="选择 408 题目"></select><h2 id="csTitle"></h2>
+<div class="exercise" id="csQuestion"></div>
+<div class="miniCoach"><h3>先写第一步</h3><p id="csStart"></p>
+<details id="csIntro"><summary>带我写第一句</summary><p id="csPlain"></p><p id="csLead" class="exercise"></p><button id="useLead">把第一句放进草稿</button></details>
+<details id="csHintBox"><summary>再给一点提示</summary><p id="csHint"></p></details></div>
+<div class="row"><h3>试着组织答案</h3><button class="primary" id="csInk">手写答题 ＋ 草稿纸</button></div>
+<p class="sub">先分小问，再写依据 → 过程 → 结论。文字草稿在本机自动保存，手写交卷只收录手写页。</p>
+<textarea id="csText" aria-label="408 文字草稿" maxlength="2400" rows="5"></textarea>
+<details id="csShow" class="openAnswer"><summary>分步参考答案与自查要点</summary>
+<div id="csSolution" class="worked"></div><div id="csChecks"></div>
+<small>自查用，非官方评分细则。</small><div id="csTutor"></div></details>
+<div class="variation"><h3>换个条件试试</h3><p id="csExtra"></p>
+<details id="csExtraBox"><summary>核对答案</summary><p id="csReason"></p></details></div>
+<div class="actions"><label><input type="checkbox" id="csDone"> 能独立作答</label><button id="csLeft">上一题</button><button id="csRight" class="primary">下一题 →</button></div>
+</article></section>
+<section id="code" class="grid" hidden>
+<aside class="track"><div class="row"><b>算法练习</b><strong id="codeTotal"></strong></div><div id="drillList"></div></aside>
+<article class="card"><div class="row"><span class="k" id="drillLabel"></span><select id="drillPick" aria-label="选择编程练习"></select></div>
+<h2 id="drillTitle"></h2><div class="exercise" id="drillQ"></div>
+<div class="exampleIO" id="firstCase"></div>
+<details id="drillHint"><summary>先想一想 · 解题方向</summary><p id="hintContent"></p></details>
+<div class="padHead"><b>Python　/　solve(a)</b><button id="runCode">▶ 运行测试</button></div>
+<textarea id="editor" rows="9" wrap="off" aria-label="Python 代码编辑器" autocapitalize="off" autocomplete="off" spellcheck="false" autocorrect="off"></textarea>
+<div class="padFoot"><button id="fillSpaces">缩进 4 格</button><button id="templateCode">恢复模板</button><button id="copyCode">复制代码</button></div>
+<div id="runLog" role="status">请返回结果，不要只打印。</div>
+<details class="sub"><summary>运行环境与 Python 入门</summary><p>输入参数统一叫 a，用 return 返回结果。列表下标从 0 开始。for x in a: 表示依次取出每个元素，循环体缩进 4 个空格。下方有完整参考程序。</p><p>本站使用浏览器中的 MicroPython 1.24.1，部分标准库和 [::-1] 等语法不支持。测试用例只覆盖本页自编小练习，无法代替力扣判题。运行时不会上传代码。</p></details>
+<details class="openAnswer" id="refCode"><summary>参考程序 · 复杂度 · 问 AI</summary>
+<pre id="refProgram"></pre><p id="refCost"></p><div id="codeTutor"></div></details>
+<div class="challenge"><div class="k">LEETCODE　/　同类进阶</div><h3 id="realProblem"></h3>
+<p class="sub">用刚才的思路独立完成官方原题。注意函数签名、输入结构和输出要求可能不同。</p>
+<div class="actions"><a id="lcCn" target="_blank" rel="noopener noreferrer">力扣中文站 ↗</a><a id="lcEn" target="_blank" rel="noopener noreferrer">LeetCode ↗</a><label><input id="lcDone" type="checkbox"> 我已通过原题</label></div></div>
+<div class="actions"><label><input id="codeDone" type="checkbox"> 已掌握小练习</label><button id="codePrev">上一题</button><button class="primary" id="codeNext">下一题 →</button></div>
+</article></section>
+<section id="studio" hidden></section>
+
 <section id="calc" class="grid" hidden>
 <aside id="calcMenu">
-<div class="row"><b>高数复习</b><span id="calcCount"></span></div><progress id="calcProgress" max="18" value="0"></progress>
+<div class="row"><b>数学基础</b><span id="calcCount"></span></div><progress id="calcProgress" max="36" value="0"></progress>
 <div id="calcList"></div>
 </aside>
 <article class="card" id="calcCard">
-<div id="calcTop"><div class="k" id="calcStage"></div><select aria-label="选择高数课次" class="screen" id="calcPick"></select><button id="calcBox" class="screen">答卷箱 · 统一批改</button><button id="calcPrint" class="screen">打印本课</button></div>
+<div id="calcTop"><div class="k" id="calcStage"></div><select aria-label="选择数学课次" class="screen" id="calcPick"></select><button id="calcBox" class="screen">答卷箱 · 统一批改</button><button id="calcPrint" class="screen">打印本课</button></div>
 <h2 id="calcTitle"></h2>
 <div id="calcGoal">建议 20–30 分钟。先看懂每一行，再盖住例题自己写一遍。</div>
 <h3><span class="cnum">01</span>经典例题</h3>
@@ -259,7 +321,7 @@ nav{overflow-x:auto}nav button{flex-shrink:0;white-space:nowrap}
 <details id="calcHint"><summary>给我一点提示</summary><p id="calcHintText"></p></details>
 <ol id="calcTasks"></ol>
 <div id="calcLink" class="screen"></div>
-<p class="sub screen">专题与一题多解的编排参考 <a href="https://github.com/Miracle606/mathcandy" rel="noreferrer" target="_blank">MathCandy</a>。本课例题与作业为复习自编。 <a href="https://miracle606.github.io/mathcandy/" rel="noreferrer" id="candyMore" target="_blank" hidden></a></p>
+<p class="sub screen">高数专题与一题多解的编排参考 <a href="https://github.com/Miracle606/mathcandy" rel="noreferrer" target="_blank">MathCandy</a>。本课例题与作业为复习自编。 <a href="https://miracle606.github.io/mathcandy/" rel="noreferrer" id="candyMore" target="_blank" hidden></a></p>
 <div class="blanks">姓名 __________　　 日期 __________　　 用时 ________</div>
 <div class="actions" id="calcActions"><label id="calcDoneLabel"><input type="checkbox" id="calcDone">这课我会了</label><button id="calcPrev">上一课</button><button class="primary" id="calcNext">下一课 →</button></div>
 </section></article>
@@ -277,7 +339,7 @@ nav{overflow-x:auto}nav button{flex-shrink:0;white-space:nowrap}
 <h2 id="title"></h2>
 <h3 id="idea"></h3><p id="explain"></p>
 <div class="tint"><div class="sub">动手做</div><p id="task"></p><button id="jumpLab" style="margin-top:10px">去调阈值 →</button></div>
-<div class="block"><div class="sub">闭卷手算或简答</div><p id="prompt"></p><button id="startInk" class="primary"><svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M4 20l1-5L17 3l4 4L9 19zM14 6l4 4M4 22h16"/></svg> 手写答题　/　草稿纸</button><p class="inknote" id="inkTip">写完点「提交答卷」。提交不调用 AI，之后可在答卷箱统一批改。</p><details id="connectBox"><summary>在 iPad 和电脑之间同步答卷</summary><p>用 Safari 或电脑浏览器打开 <a href="https://leileieeeeeeee.github.io/StudyInk/" target="_blank" rel="noopener noreferrer">StudyInk</a>。在原设备打开「答卷箱」，点击「同步全部答卷」，然后在另一台设备做同样的操作。同步只处理已提交的快照与反馈。手写原稿保存在原浏览器。</p></details><details id="solution"><summary>做完再展开思路</summary><p id="answer"></p></details></div>
+<div class="block"><div class="sub">闭卷手算或简答</div><p id="prompt"></p><button id="startInk" class="primary"><svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M4 20l1-5L17 3l4 4L9 19zM14 6l4 4M4 22h16"/></svg> 手写答题　/　草稿纸</button><p class="inknote" id="inkTip">写完点「提交答卷」。提交不调用 AI，之后可在答卷箱统一批改。</p><details id="connectBox"><summary>在 iPad 和电脑之间同步答卷</summary><p>用 Safari 或电脑浏览器打开 <a href="https://leileieeeeeeee.github.io/StudyInk/" target="_blank" rel="noopener noreferrer">StudyInk</a>。在原设备打开「答卷箱」，点击「同步全部答卷」，然后在另一台设备做同样的操作。同步只处理已提交的快照与反馈。手写原稿保存在原浏览器。</p></details><details id="solution"><summary>做完再展开思路</summary><p id="answer"></p><div id="answerTalk"></div></details></div>
 <div class="block"><div class="sub">用英语回答，先说 30 秒</div><p id="oral" lang="en"></p></div>
 <div class="block"><div class="sub">今天的完成标准</div><p id="outcome"></p></div>
 <div class="blanks">姓名 __________　　 日期 __________　　 用时 ________</div>
@@ -347,7 +409,7 @@ nav{overflow-x:auto}nav button{flex-shrink:0;white-space:nowrap}
 </div>
 <div id="outList"></div>
 <div class="review-box" id="batchControls">
-<p class="sub">连接只核对登录和服务状态。点「统一批改」才会逐份把勾选的答卷、备注、对应题目和参考解法交给 OpenAI，按 API 用量计费。每分钟最多 8 份，每 24 小时最多 30 份。请保持页面打开，批改后可再同步反馈。</p>
+<p class="sub">连接只核对登录和服务状态。点「统一批改」才会逐份把勾选的答卷、备注、对应题目和参考解法交给 OpenAI，按 API 用量计费。批改与追问合计每分钟最多 8 次，每 24 小时最多 30 次。请保持页面打开，批改后可再同步反馈。</p>
 <div class="actions"><button id="batchConnect">1　连接 AI</button><button class="primary" id="batchGrade" disabled>2　统一批改</button><button id="batchStop" hidden>本份结束后停止</button></div>
 <p id="batchStatus" role="status"></p>
 </div>
@@ -369,19 +431,25 @@ nav{overflow-x:auto}nav button{flex-shrink:0;white-space:nowrap}
 </div></div>
 <div id="records" class="review-box"><div class="row"><h3>本题批改记录</h3><button id="continueEdit">继续订正</button></div><p class="sub">最近 5 次反馈保存在本机。先核对识别原文，再看首处错误。AI 可能看错符号。</p><div id="gradeList"></div></div>
 </div></section>
+</section>
 <dialog id="loginSheet" aria-labelledby="loginTitle">
 <form id="loginForm" method="dialog">
-<h3 id="loginTitle">登录私人答卷箱</h3>
+<h3 id="loginTitle">登录 StudyInk 助教与答卷箱</h3>
 <p class="sub">使用已授权的练习账号即可。登录不会上传答卷。仅限自己的设备，退出后本机笔迹和快照仍会保留。</p>
 <label>邮箱<input id="loginEmail" type="email" inputmode="email" autocomplete="username" required autofocus></label>
 <label>密码<input id="loginPassword" type="password" autocomplete="current-password" required></label>
 <p id="loginError" role="alert"></p>
 <div class="actions"><button type="submit" id="loginSubmit" class="primary">登录</button><button type="button" id="loginCancel">取消</button></div>
 </form></dialog>
-</section>
-<script src="cloud.js"></script>
-<script src="lessons.js"></script>
-<script src="calculus.js"></script>
-<script src="ink.js"></script>
+<script src="cloud.js?v=prep1"></script>
+<script src="tutor.js?v=prep1"></script>
+<script src="lessons.js?v=prep1"></script>
+<script src="calculus.js?v=prep1"></script>
+<script src="cs408.js?v=prep1"></script>
+<script src="ink.js?v=prep1"></script>
+<script src="drills.js?v=prep1"></script>
+<script src="coding.js?v=prep1"></script>
+<script src="layout.js?v=prep1"></script>
+<script src="academy.js?v=prep1"></script>
 </body>
 </html>
