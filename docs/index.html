@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data: 'self'; connect-src https://jszwddbnryqumbyxopzh.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#102f3e">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StudyInk · 高数与 AI 自习室</title>
+<style>
+:root{--ink:#172f3e;--mut:#486476;--bg:#f4f5ef;--pine:#08675e;--pale:#e3f2e9;--stroke:#d4dfda;--red:#af442d}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.75 system-ui,'Microsoft YaHei',sans-serif}
+header{background:#102f3e;color:white;border-bottom:4px solid #dfab61}
+.wrap{max-width:1150px;margin:auto;padding:0 30px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:25px 0 21px}
+small,.sub{font-size:14px;color:var(--mut)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,4vw,34px);letter-spacing:1px}
+h2{font-size:clamp(22px,3vw,29px);line-height:1.45;margin-bottom:8px}
+h3{margin:6px 0;font-size:18px}
+p+p{margin-top:.75em}
+.k{font:600 12px/1.5 Consolas,monospace;letter-spacing:2px;color:var(--pine);margin-bottom:6px}
+header .k{color:#a5dfd3}
+header p{color:#d4e4e8;font-size:14px}
+a{color:#04625c;text-underline-offset:.18em}
+button,select{font:inherit;cursor:pointer;border:1px solid #c4d3cf;border-radius:8px;background:white;color:var(--ink);padding:7px 13px}
+button:hover{background:#e3eee8}
+:focus-visible{outline:3px solid #e99b28;outline-offset:3px}
+button:disabled{cursor:default;opacity:.4}
+nav{display:flex;gap:7px}
+nav button{border:0;color:#dbe8ea;background:none;padding:10px 18px;border-radius:8px 8px 0 0}
+nav button:hover{color:var(--ink)}
+nav button[aria-pressed=true]{background:#dfab61;color:#102f3e;font-weight:bold}
+main{margin-top:24px}
+[hidden]{display:none!important}
+.grid{display:grid;grid-template-columns:263px minmax(0,1fr);gap:24px;align-items:start}
+aside{background:#e6ede7;border-radius:15px;padding:19px;position:sticky;top:12px}
+aside h3{font-size:15px;margin:5px 0}
+#days{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:12px 0}
+#days button{padding:6px 0;border:1px solid transparent;position:relative;font-size:14px}
+#days .done{color:#0a6554;background:#c5e2cf;border-bottom-color:var(--pine)}
+#days .here,button.primary{background:var(--pine);color:white}
+button.primary:hover{background:#0b584d}
+progress{width:100%;height:9px;display:block;margin:10px 0 16px;accent-color:var(--pine)}
+.card{background:#fff;border:1px solid var(--stroke);border-radius:15px;padding:clamp(16px,3vw,32px);min-width:0}
+.block{padding:18px 0;border-bottom:1px solid var(--stroke)}
+.tint{background:var(--pale);border-radius:10px;padding:16px 19px;margin:19px 0 0}
+.block .sub,.tint .sub{font-weight:bold;color:var(--pine);margin-bottom:4px}
+details{margin:12px 0 0}
+summary{font-weight:600;color:var(--pine);cursor:pointer}
+details p,details ul{margin:9px 0 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.actions{margin-top:20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.actions label{margin-right:auto;font-weight:600}
+input{accent-color:var(--pine)}
+input[type=checkbox]{height:18px;width:18px;vertical-align:middle;margin-right:7px}
+input[type=range]{width:100%;display:block;margin:18px 0}
+#oral{font-size:19px;font-family:Georgia,serif;line-height:1.5}
+footer{font-size:14px;color:var(--mut);padding:19px 0 32px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.metrics div{padding:12px;border-radius:9px;background:#f1f4ef}
+.metrics b{display:block;font-size:28px;line-height:1.35;font-variant-numeric:tabular-nums}
+.hot{color:var(--red)}
+#cases{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin:14px 0}
+#cases div{border:1px solid var(--stroke);padding:8px;border-radius:8px;text-align:center}
+#cases .yes{background:#daf2df;color:#0c5346}
+#cases .no{background:#ffe2d4;color:#8e301d}
+#cases .manual{background:#edf1f3;color:#344f5f}
+#cases span{display:block;font-size:13px}
+#score{font-size:24px;color:var(--pine);font-weight:bold}
+blockquote{margin:12px 0;border-left:3px solid #dfab61;padding:5px 0 5px 18px;font:18px/1.65 Georgia,serif}
+ul{padding-left:21px}
+li{margin:6px 0}
+code{font-size:15px;overflow-wrap:anywhere}
+.line{padding:9px 0;border-top:1px solid var(--stroke);font-size:14px;cursor:pointer}
+.line:hover{color:#006052}
+.line b{margin-right:12px;color:var(--pine)}
+.blanks{display:none}
+@media(max-width:810px){.grid{grid-template-columns:1fr;gap:14px}.wrap{padding:0 14px}aside{position:static;padding:13px}#days{grid-template-columns:repeat(10,1fr)}aside details{font-size:14px}.metrics{grid-template-columns:repeat(2,1fr)}#cases{grid-template-columns:repeat(3,1fr)}.drawing{display:none}nav button{flex:1;font-size:14px;padding:10px 0}.top{padding:16px 0}main{margin-top:14px}aside progress{margin:5px 0}body{font-size:15px}}
+@media(max-width:450px){#days{grid-template-columns:repeat(6,1fr)}#days button{padding:3px 0}#cases{grid-template-columns:repeat(2,1fr)}}
+@media print{@page{size:A4;margin:17mm}body{font-size:11.5pt;line-height:1.6;background:#fff;color:#111}header,aside,footer,.actions,.screen,details,#jumpLab{display:none!important}.wrap,.card{max-width:none;border:none;padding:0}.grid{display:block}.block,.tint{margin:0;padding:11px 0;background:none}main{margin:0}.blanks{display:block;height:85mm;margin-top:12px;background:repeating-linear-gradient(transparent 0mm,transparent 9.7mm,#d1d5db 9.7mm,#d1d5db 10mm);print-color-adjust:exact}.card{break-inside:auto}#cases{grid-template-columns:repeat(4,1fr)}.block{break-inside:avoid}h2{font-size:18pt}h3{font-size:13pt}}
+</style>
+<style id="inkStyle">
+#startInk{margin:14px 0 0;display:flex;align-items:center;gap:10px;font-weight:650;padding:10px 16px}
+.inknote{font-size:13px;color:var(--mut);margin-top:8px}
+#connectBox{margin:12px 0 0}
+#loginSheet{margin:auto;width:min(408px,94vw);border:none;border-radius:18px;padding:26px;color:var(--ink);box-shadow:0 18px 80px #082b3c38}
+#loginSheet::backdrop{background:#09263488}
+#loginForm label{display:block;font-weight:650;margin:12px 0}
+#loginForm input{width:100%;font:inherit;font-weight:400;padding:9px 11px;border:1px solid #9bbab4;border-radius:9px;margin-top:4px}
+#loginError{font-size:14px;color:#92351b;min-height:22px}
+#cloudPanel{background:#eef7f2;padding:12px 16px;margin-top:12px;border-radius:10px}
+#cloudPanel .actions{margin:0;align-items:center}
+#cloudNote{margin-bottom:0;overflow-wrap:anywhere}
+#cloudNote:empty{display:none}
+#cloudPanel p{font-size:14px;margin:6px 0 0}
+body.inked{overflow:hidden}
+#ink{position:fixed;inset:0;height:100vh;height:100dvh;z-index:40;display:flex;flex-direction:column;background:#e6eceb;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);font-size:15px;line-height:1.48;overscroll-behavior:none}
+#ink *{box-sizing:border-box}
+#ink button,#ink select,.ink-bar label,#ink .download{min-height:40px;padding:7px 12px;font-size:14px;touch-action:manipulation;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:5px;line-height:1.3;user-select:none;-webkit-user-select:none}
+#ink button:disabled{opacity:.39}
+.ink-head,.ink-bar,.pad-head,.review-head,.switches{display:flex;align-items:center;gap:8px}
+.ink-head{background:#102f3e;color:white;flex-wrap:wrap;padding:10px clamp(10px,2vw,28px)}
+.ink-head button{color:#f6fbfe;background:#254858;border-color:#426271}
+.ink-head button:hover{background:#325868!important}
+#ink .ink-head .send{background:#ffd392;color:#162f3c;border-color:#ffd392;font-weight:700}
+#ink .ink-head .send:hover{background:#ffbe60!important}
+.ink-head strong{font-size:16px}.grow{flex:1 1 auto}.ink-head small{color:#b8e6d7;font-size:13px}
+#inkQuestion{margin:0;background:#fff;padding:9px clamp(12px,2vw,28px);border-bottom:1px solid #c6d5d0;max-height:26vh;overflow:auto;flex-shrink:0}
+#inkQuestion summary{color:#0e6256;font-size:14px}
+#inkText{line-height:1.58;margin-top:5px;text-wrap:pretty}
+.ink-bar{background:#f7f9f8;flex-wrap:wrap;gap:6px;padding:8px clamp(8px,1.8vw,28px);box-shadow:0 2px 5px #102f3e0a}
+#ink button[aria-pressed=true]{background:#d4eae4;color:#064f47;border-color:#5c9b92;font-weight:650}
+#ink .swatch{padding:7px;min-width:38px} .swatch i{width:20px;height:20px;border-radius:50%;background:var(--shade);box-shadow:inset 0 0 0 1px #13263e14}
+#ink .swatch[aria-pressed=true] i{outline:2px solid #fff;box-shadow:0 0 0 3px #0b7469}
+.ink-bar label{color:#173e4b;font-weight:500;cursor:pointer}
+.ink-bar label input{margin:0 2px}.ink-bar .sep{width:1px;height:25px;background:#cbd8d5;margin:0 3px}
+#ink .warn{color:#9a3f2e}
+#panes{display:grid;grid-template-columns:1fr 1fr;gap:14px;min-height:0;flex:1;padding:12px clamp(9px,1.8vw,28px)}
+.pad{border-radius:12px;display:flex;min-width:0;min-height:0;flex-direction:column;border:1px solid #c5d3d4;background:#f7f9f9;overflow:hidden;box-shadow:0 3px 12px #112c3c09}
+.pad.focus{border-color:#19867a;box-shadow:0 0 0 1px #19867a}
+.pad-head{background:#f9fbfa;padding:6px 10px;border-bottom:1px solid #dae3e2;font-weight:600;flex-wrap:wrap;gap:5px}
+.pad.focus .pad-head{background:#e0f2ee}
+.pad-head button{min-width:37px}
+.pad-head span{font-size:13px;font-weight:500}
+.ink-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable both-edges;padding:8px 12px 28px;-webkit-overflow-scrolling:touch}
+.paper{position:relative;max-width:1040px;margin:auto;width:100%;box-shadow:0 2px 8px #102f3e19;aspect-ratio:3/4;isolation:isolate;background-color:#fff;--line:#d2e3ec;--pitch:30px;background-position:0 0}
+.paper[data-paper=grid]{background-image:linear-gradient(to right,var(--line) 1px,transparent 1px),linear-gradient(to bottom,var(--line) 1px,transparent 1px);background-size:var(--pitch) var(--pitch)}
+.paper[data-paper=ruled]{background-image:linear-gradient(to bottom,#c8dceb 1px,transparent 1px);background-size:100% calc(var(--pitch) * 1.5)}
+.paper canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#ink[data-mode=a] #panes,#ink[data-mode=s] #panes{grid-template-columns:1fr}
+#ink[data-mode=a] #p-s,#ink[data-mode=s] #p-a{display:none}
+.ink-foot{padding:0 16px 8px;color:#496471;line-height:1.4;font-size:13px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+#inkStatus{color:#07534a;font-weight:600}
+#review{position:absolute;inset:0;z-index:2;overflow:auto;background:#e9eeee;overscroll-behavior:contain}
+.review-head{position:sticky;top:0;z-index:2;padding:12px 16px;color:white;background:#143749}
+.review-inner{max-width:1024px;padding:18px;margin:auto}
+.review-box{background:white;border:1px solid #d5e1df;border-radius:13px;padding:18px;margin-bottom:16px}
+#proofs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px;margin:15px 0}
+#proofs figure{margin:0;background:white;border:1px solid var(--stroke);border-radius:10px;overflow:hidden}
+#proofs img{width:100%;max-height:66vh;object-fit:contain;display:block;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}
+#proofs img.zoom{max-height:none}
+#proofs figcaption{border-top:1px solid #ccd9d7;padding:6px 10px;display:flex;align-items:center;justify-content:space-between}
+#markupNotes{font:inherit;padding:9px;border:1px solid #a0b6b1;border-radius:7px;width:100%;min-height:60px;resize:vertical;margin:6px 0}
+#aiNotice{font-weight:600;color:#084f4a;white-space:pre-line;margin:9px 0}
+#aiNotice.problem,#inkStatus.problem,#inkSave.problem{color:#b63e26}#inkSave.problem{color:#ffd392}
+#gradeList article{border-top:1px solid var(--stroke);margin-top:14px;padding-top:14px}
+#gradeList h4{font-size:15px;color:var(--pine);margin:14px 0 4px}
+#gradeList p{white-space:pre-wrap;overflow-wrap:anywhere}
+#gradeList .first{padding:10px 14px;border-left:4px solid #e2ab55;background:#fff8ea}
+#inkConfirm{max-width:min(410px,90%);padding:23px;border:1px solid var(--stroke);color:var(--ink);border-radius:14px}
+#inkConfirm::backdrop{background:#09263466}
+#inkConfirm form{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+@media(max-width:1050px){#ink button,#ink select,.ink-bar label{padding:7px 9px}.ink-bar{gap:4px}.pad-head{padding:5px 6px}.ink-bar .sep{display:none}}
+@media(max-width:760px){.ink-head{gap:6px;padding:7px 8px}.ink-head strong{font-size:14px}#inkSave{order:6;width:100%;font-size:12px}.ink-bar{padding:6px}.ink-bar .grow{display:none}#ink .compact-hide{display:none}#ink button,#ink select,.ink-bar label{min-height:37px;font-size:13px;padding:6px 8px}#ink #dualMode{display:none}#panes{padding:7px}.ink-foot{font-size:12px;padding:3px 10px 7px}#inkQuestion{font-size:14px;max-height:23vh}.review-inner{padding:9px}.review-box{padding:13px}.ink-scroll{padding:5px 10px 25px}}
+@media(max-height:530px){.ink-foot,.ink-head small{display:none!important}#inkQuestion{max-height:15vh}#ink button,#ink select,.ink-bar label{min-height:32px;padding:4px 7px}.ink-head,.ink-bar,.pad-head{padding:4px 7px}#panes{padding:4px}}
+@media print{#ink,.inknote,#startInk,#connectBox{display:none!important}}
+</style>
+<style>
+#outbox{position:absolute;inset:0;z-index:5;overflow:auto;background:#edf2f1;overscroll-behavior:contain}
+#outList .review-box{border-left:4px solid #e2ab55;padding:14px}
+#outList .review-box.finished{border-left-color:#108376}
+#outList summary{font-size:14px}
+#outList .statusline{font-size:14px;color:#526673;margin-top:6px}
+#outList img{width:100%;max-width:510px;height:auto;display:block}
+#outList .feedback{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid #84baa7;padding-left:12px;margin-top:8px;line-height:1.7}
+#outList .pick{display:flex;gap:6px;align-items:center;cursor:pointer;font-size:16px;line-height:1.6;font-weight:650}
+#batchStatus{color:#075f50;margin-top:10px}#batchStatus.problem{color:#923319}
+#sentToast{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:max-content;max-width:95%;padding:12px 18px;border-radius:14px;background:#10394a;color:white;box-shadow:0 5px 24px #112c3c38}
+#sentText{max-width:390px}
+#ink .ink-head #submitNow{background:#ffd392;color:#153948;font-weight:bold}
+#ink .ink-head #submitNow:hover{background:#f7bc64!important}
+@media(max-width:760px){#ink .ink-head{gap:5px}#ink .ink-head button{padding:5px 7px}#sentToast{bottom:12px;font-size:14px}#inkSave{width:auto;flex-grow:1}.ink-head .grow{display:none}#ink .ink-head #submitNow{margin-left:auto}}
+@media print{#openBox{display:none!important}}
+</style>
+<style>
+#calc{grid-template-columns:260px minmax(0,1fr);gap:22px}
+#calcMenu{top:8px;max-height:calc(100dvh - 18px);overflow:auto;padding:15px;background:#e6ede8}
+#calcMenu h4{font-size:13px;color:var(--pine);margin:11px 0 4px;font-weight:650}
+#calcMenu button{display:flex;align-items:center;gap:7px;font-size:14px;padding:6px 8px;border:0;text-align:left;background:none;color:#243f49;line-height:1.5;width:100%}
+#calcMenu button i{font:13px Consolas,monospace;color:#526d72}
+#calcMenu button:hover{background:#fff}#calcMenu button[aria-current=step]{background:var(--pine);color:white}#calcMenu button[aria-current=step] i{color:#cdf7ef}
+#calcMenu button.finished:after{content:'✓';margin-left:auto}
+#calcMenu progress{margin-bottom:6px}
+#calcCard{padding:clamp(16px,2.4vw,32px)}
+#calcTop{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}
+#calcTop button,#calcPick{font-size:14px;min-height:40px}#calcTop .k{margin:0 auto 0 0}
+#calcPick{display:none;width:100%}
+#calcGoal{font-size:14px;color:var(--mut);margin-bottom:18px}
+#calc h3{font-size:17px;line-height:1.45;margin:0 0 8px}
+.cnum{font:600 13px/1.3 Consolas,monospace;letter-spacing:1px;color:#0b786f;margin-right:12px}
+#calcQuestion{font-weight:600;font-size:18px}
+#calcSteps{margin:12px 0 0;list-style:none;padding:0}
+#calcSteps li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;margin:0;padding:9px 0}
+#calcSteps li>span{background:#e2f2eb;color:#08675e;border-radius:8px;font-size:14px;text-align:center;font-weight:600;line-height:28px}
+#calcSteps p{font-size:15px;color:#415a66;line-height:1.55;margin-top:4px}
+.eq{font-family:'Cambria Math',Cambria,Georgia,'Microsoft YaHei',serif;font-size:21px;line-height:1.5;overflow-wrap:anywhere}
+#calcRule{border-left:4px solid #107a6b;background:#edf6f2;border-radius:0 10px 10px 0;padding:16px 20px;margin:16px 0}
+#calcRule p{margin:6px 0}.caution{font-size:15px;color:#784519}
+#calcWork{padding-top:9px}
+#calcTasks{list-style:none;padding:0;margin:10px 0 16px}
+#calcTasks>li{padding:10px 0;border-top:1px solid var(--stroke);margin:0}
+#calcTasks b{font-size:13px;letter-spacing:1px;display:inline-block;color:#0b665e;background:#edf5f0;padding:2px 10px;border-radius:6px;margin-right:10px}
+#calcTasks details{font-size:15px;margin:6px 0 0 5px}
+#calcTasks summary,#calcHint summary{font-weight:500;font-size:14px}
+#calcTasks details p{line-height:1.7;background:#f6f7f4;border-radius:8px;padding:10px 12px}
+#calcDoneLabel{font-size:15px}#calc #calcInk{font-weight:650;padding:11px 20px}
+#calcActions{border-top:1px solid var(--stroke);padding-top:15px}
+#calcVisual{display:grid;grid-template-columns:minmax(200px,42%) minmax(0,1fr);gap:20px;align-items:center;margin:13px 0 18px;background:#f4f8fa;border:1px solid #dbe7eb;border-radius:12px;padding:14px}
+#calcVisual svg{width:100%;max-height:190px;display:block}
+#calcVizTitle{font-weight:650;font-size:15px;color:#385966}
+#calcVizNumber{font:600 21px/1.45 Cambria,Georgia,'Microsoft YaHei',serif;display:block;margin:6px 0}
+#calcVizHint{font-size:14px;color:var(--mut)}
+#calcVisual input{margin:12px 0 3px}
+#calculationPage #inkText,#inkText,#reviewQuestion{white-space:pre-line}
+#calcLink{margin:12px 0}
+nav{overflow-x:auto}nav button{flex-shrink:0;white-space:nowrap}
+.math-only{display:none}body.mathActive .math-only{display:block}body.mathActive .ai-only{display:none}
+@media(max-width:920px){#calc{grid-template-columns:1fr}#calcMenu{display:none}#calcPick{display:block}}
+@media(max-width:680px){#calcVisual{grid-template-columns:1fr;gap:8px}#calcSteps li{gap:8px}#calcQuestion{font-size:17px}.eq{font-size:19px}#calcTop button{padding:6px 8px}nav button{padding:9px 10px;flex:0 0 auto}#calcTop .k{width:100%}#calcRule{padding:13px}#calcActions label{width:100%}#calcCard{padding:15px}}
+@media print{#calc{display:block}#calcMenu,#calcVisual,#calcTop button,#calcPick,#calcGoal,#calcLink,#calcHint,#calcActions,#calcTasks details,#calcInk{display:none!important}#calcSteps li{padding:3px 0}#calcSteps p,#calcRule p,#calcTasks{font-size:11pt}.eq{font-size:13pt}#calcRule{padding:8px 10px}#calcWork li{padding:6px 0}#calc .blanks{height:58mm}#calcCard{padding:0}#calcWork{break-inside:avoid}}
+@media(max-width:810px){body.mathActive .drawing.math-only{display:none}nav button{font-size:14px;padding:10px 12px;flex:0 0 auto}}
+#calcAlt{margin:8px 0 10px}#calcAlt p{padding:12px 14px;background:#f6f7f4;border-radius:8px}
+#calcAlt summary{font-size:15px}
+@media print{#calc .screen{display:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><div><div id="headK" class="k">STUDYINK &nbsp; / &nbsp; APPLIED AI</div>
+<h1 id="headTitle">StudyInk</h1><p id="headSub">30 天实践课　·　用一条尺寸，学会怎样验证一个模型</p></div>
+<svg class="drawing math-only" width="222" height="100" viewBox="0 0 222 100" aria-label="二次函数和切线"><g fill="none"><path stroke="#739ba3" d="M12 82H210 M109 6V95"/><path d="M25 9 Q109 155 193 9" stroke="#96dfc9" stroke-width="2.5"/><path d="M114 95L202 21" stroke="#f3ba74" stroke-width="2"/></g><circle cx="149.7" cy="64.9" fill="#ffd594" r="4"/><text x="116" y="21" fill="#cce7e6" font-family="Georgia" font-size="17">y = x²</text></svg>
+<svg class="drawing ai-only" width="228" height="108" viewBox="0 0 228 108" role="img" aria-label="工程剖面示意图。两根管道之间的尺寸指向保温层外边缘。">
+<g fill="none" stroke="#9bc7cb" stroke-width="1.5"><circle cx="42" cy="65" r="32"/><circle cx="42" cy="65" r="23"/><circle cx="186" cy="65" r="32"/><circle cx="186" cy="65" r="23"/><path stroke-dasharray="7 4 2 4" d="M0 65H228 M42 24V106M186 24V106"/></g>
+<path fill="none" stroke="#ffcf86" stroke-width="1.6" d="M74 64V12 M154 64V12 M74 20H154 M82 16L74 20L82 24 M146 16L154 20L146 24"/><text x="114" y="43" text-anchor="middle" fill="#ffcf86" font-family="monospace" font-size="16">d ?</text></svg>
+</div><nav aria-label="学习区"><button data-view="calc" id="calcTab">高数复习</button><button data-view="study" aria-pressed="true">AI 30 天</button><button data-view="lab">阈值实验</button><button data-view="talk">项目表达</button><button data-view="map">知识地图</button></nav></div></header>
+<div class="wrap"><main>
+<section id="calc" class="grid" hidden>
+<aside id="calcMenu">
+<div class="row"><b>高数复习</b><span id="calcCount"></span></div><progress id="calcProgress" max="18" value="0"></progress>
+<div id="calcList"></div>
+</aside>
+<article class="card" id="calcCard">
+<div id="calcTop"><div class="k" id="calcStage"></div><select aria-label="选择高数课次" class="screen" id="calcPick"></select><button id="calcBox" class="screen">答卷箱 · 统一批改</button><button id="calcPrint" class="screen">打印本课</button></div>
+<h2 id="calcTitle"></h2>
+<div id="calcGoal">建议 20–30 分钟。先看懂每一行，再盖住例题自己写一遍。</div>
+<h3><span class="cnum">01</span>经典例题</h3>
+<p id="calcQuestion"></p>
+<ol id="calcSteps"></ol>
+<details id="calcAlt"><summary>换一种方法验算</summary><p id="calcOther"></p></details>
+<div id="calcVisual" class="screen" hidden>
+<svg id="calGraph" role="img" viewBox="0 0 300 182"></svg>
+<div><label id="calcVizTitle" for="calcSlider"></label><output id="calcVizNumber" for="calcSlider" aria-live="polite"></output><p id="calcVizHint"></p><input id="calcSlider" type="range"></div>
+</div>
+<section id="calcRule"><h3><span class="cnum">02</span><span id="calcRuleName"></span></h3><div id="calcEquations"></div><p id="calcRuleWhy"></p><p id="calcTrap" class="caution"></p></section>
+<section id="calcWork"><div class="row"><h3><span class="cnum">03</span>经典作业</h3><button id="calcInk" class="primary screen">手写作业 ＋ 草稿纸</button></div>
+<p class="sub">先做第 ① 题。写出中间过程，卡住时只看提示。</p>
+<details id="calcHint"><summary>给我一点提示</summary><p id="calcHintText"></p></details>
+<ol id="calcTasks"></ol>
+<div id="calcLink" class="screen"></div>
+<p class="sub screen">专题与一题多解的编排参考 <a href="https://github.com/Miracle606/mathcandy" rel="noreferrer" target="_blank">MathCandy</a>。本课例题与作业为复习自编。 <a href="https://miracle606.github.io/mathcandy/" rel="noreferrer" id="candyMore" target="_blank" hidden></a></p>
+<div class="blanks">姓名 __________　　 日期 __________　　 用时 ________</div>
+<div class="actions" id="calcActions"><label id="calcDoneLabel"><input type="checkbox" id="calcDone">这课我会了</label><button id="calcPrev">上一课</button><button class="primary" id="calcNext">下一课 →</button></div>
+</section></article>
+</section>
+<section id="study" class="grid">
+<aside>
+<div class="row"><b>学习进度</b><span id="count"></span></div>
+<progress id="progress" value="0" max="30"></progress>
+<div id="days"></div>
+<small id="storeNote">勾选后在本机浏览器尝试保存。绿色为已完成，深绿为当前日。</small>
+<details><summary>每天怎么练</summary><p>建议用 90 分钟。回忆昨天的题 10 分钟，理解与手算 25 分钟，动手 40 分钟，英语复述 15 分钟。</p><p>只有 30 分钟时，先手算、说一句英语。次日补动手任务。做完后隔 1 天和 7 天各重做一次错题。</p></details>
+</aside>
+<article class="card">
+<div class="row"><div id="stage" class="k"></div><button id="openBox" class="primary screen">答卷箱 · 统一批改</button><button id="print" class="screen">打印当天题目</button></div>
+<h2 id="title"></h2>
+<h3 id="idea"></h3><p id="explain"></p>
+<div class="tint"><div class="sub">动手做</div><p id="task"></p><button id="jumpLab" style="margin-top:10px">去调阈值 →</button></div>
+<div class="block"><div class="sub">闭卷手算或简答</div><p id="prompt"></p><button id="startInk" class="primary"><svg width="19" height="19" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M4 20l1-5L17 3l4 4L9 19zM14 6l4 4M4 22h16"/></svg> 手写答题　/　草稿纸</button><p class="inknote" id="inkTip">写完点「提交答卷」。提交不调用 AI，之后可在答卷箱统一批改。</p><details id="connectBox"><summary>在 iPad 和电脑之间同步答卷</summary><p>用 Safari 或电脑浏览器打开 <a href="https://leileieeeeeeee.github.io/StudyInk/" target="_blank" rel="noopener noreferrer">StudyInk</a>。在原设备打开「答卷箱」，点击「同步全部答卷」，然后在另一台设备做同样的操作。同步只处理已提交的快照与反馈。手写原稿保存在原浏览器。</p></details><details id="solution"><summary>做完再展开思路</summary><p id="answer"></p></details></div>
+<div class="block"><div class="sub">用英语回答，先说 30 秒</div><p id="oral" lang="en"></p></div>
+<div class="block"><div class="sub">今天的完成标准</div><p id="outcome"></p></div>
+<div class="blanks">姓名 __________　　 日期 __________　　 用时 ________</div>
+<div class="actions"><label><input id="done" type="checkbox">今天已完成</label><button id="prev">上一天</button><button id="next" class="primary">下一天 →</button></div>
+</article></section>
+<section class="card" id="lab" hidden>
+<div class="k">LAB &nbsp; / &nbsp; 01 &nbsp; + &nbsp; 09–14</div>
+<h2>哪一条尺寸值得交给人再看？</h2>
+<p>每个虚构案例已给出一对候选表面。模型只判断这对表面是否匹配。分数达到阈值就自动放行，否则送人复核。先猜一猜，提高阈值会怎样影响两边的工作量。</p>
+<div class="tint"><div class="row"><label for="threshold"><b>放行阈值　</b><output id="score" for="threshold">0.70</output></label><label>一次错放相当于 <select id="penalty"><option>2</option><option selected>10</option><option>25</option></select> 次复核</label></div>
+<input id="threshold" type="range" min="0" max="100" value="70" step="1" aria-label="放行阈值百分数">
+<div class="row"><button data-cut="50">0.50</button><button data-cut="70">0.70</button><button data-cut="90">0.90</button><button data-cut="100">1.00</button></div></div>
+<div class="metrics" aria-live="polite"><div>自动通过<b id="passed"></b></div><div>其中错放<b class="hot" id="bad"></b></div><div>送人复核<b id="manualCount"></b></div><div>教学总代价<b id="cost"></b></div></div>
+<p id="msg"></p><p id="base" class="sub"></p><div id="cases"></div>
+<p class="sub">每格依次展示验证集编号、模型分数、人工设定的真值和处理动作。显示值四舍五入，判断用原始精度。代价＝错放数 × 选定倍数＋复核数。仅用于学习，不代表工程标准。</p>
+<details><summary>为什么会出现高分错放？</summary><p>V02 是故意加入的反例。端点对齐度和长度吻合度都高，人工标签仍为错。当前输入无法告诉模型工程师需要的是管中心还是保温层外缘。可以提出补充特征的假设，但没有真实图纸就无法确认错因。</p></details>
+<details><summary>如何复现模型和独立测试？</summary><p>同目录的 <a href="dimension_lab.py" download>dimension_lab.py</a> 用 Python 3 标准库实现了逻辑回归。脚本使用 20 条手编训练样本、12 条验证样本及另 8 条测试样本。这里展示同一组训练参数和验证样本，分数没有做概率校准。数据量很小，不能推断工程表现。</p><p>在文件夹中运行 <code>python dimension_lab.py</code>。第一次直接回车，先比较验证集结果。再写下阈值和理由，重新运行并输入阈值，保留测试结果。脚本使用默认错放代价 10。想练更新公式，可把训练步数改为 1，手算权重对照。</p><p id="coeff"></p></details>
+<div class="actions"><button class="primary back">返回当天练习</button></div>
+</section>
+<section class="card" id="talk" hidden>
+<div class="k">STUDYINK / SPEAKING</div><h2>用英语讲清一次实验</h2>
+<p>从阈值实验里选两组数据，先说任务，再讲取舍。例子仅来自虚构的教学数据。</p>
+<div class="block"><h3>45 秒口头报告</h3>
+<blockquote lang="en">I tested a simple classifier on twelve synthetic examples. At a threshold of 0.5, it accepted eight candidates, including two mistakes. At 0.9 it accepted only one. That left eleven for manual review. I would need more independent examples to decide whether this is useful in practice.</blockquote></div>
+<div class="block"><h3>追问练习</h3>
+<details><summary>Why use a baseline?</summary><p>给同一组数据应用固定规则，比较误放、复核数和总代价。</p></details>
+<details><summary>What would you check next?</summary><p>核对标签、样本来源和典型失败案例。用未参与调参的数据再次验证。</p></details></div>
+<div class="actions"><button class="primary back">返回当天练习</button></div></section>
+<section id="map" class="card" hidden><div class="k">ROADMAP &nbsp; / &nbsp; 30 DAYS</div><h2>一条尺寸串起的知识地图</h2>
+<p>先问输入是什么，再问模型如何学习，最后问怎样知道它做对了。点击任意一天打开练习。</p>
+<div id="outline"></div>
+<div class="block"><h3>可选参考资料</h3>
+<ul><li>第 1–7 天　<a href="https://zh.d2l.ai/chapter_preliminaries/index.html">动手学深度学习 · 预备知识</a>　<a href="https://www.hello-algo.com/chapter_searching/binary_search/">Hello 算法 · 二分查找</a></li>
+<li>第 8–14 天　<a href="https://developers.google.com/machine-learning/crash-course/classification/thresholding?hl=zh-cn">Google 机器学习速成课 · 阈值与混淆矩阵</a></li>
+<li>第 15–21 天　<a href="https://zh.d2l.ai/">动手学深度学习 · 多层感知机、卷积与注意力</a></li>
+<li>第 22–30 天　<a href="https://www.anthropic.com/research/building-effective-agents">Anthropic · 工作流与智能体</a></li></ul>
+<p class="sub">自学练习与合成数据仅用于教学。</p></div></section>
+</main><footer>StudyInk　·　自学练习，实验使用合成数据。纸笔习题默认保存在当前浏览器。</footer></div>
+<section id="ink" hidden role="dialog" aria-modal="true" aria-label="手写答题">
+<div class="ink-head"><button id="inkExit">‹ 课程</button><strong id="inkDay"></strong><div class="grow"></div><small id="inkSave" role="status"></small><button id="history" class="compact-hide">反馈</button><button id="boxFromPad">答卷箱</button><button id="preview">预览</button><button id="submitNow">提交答卷</button></div>
+<details id="inkQuestion" open><summary id="inkTitle"></summary><p id="inkText"></p></details>
+<div class="ink-bar" aria-label="书写工具">
+<button class="swatch" style="--shade:#132f4a" data-pen="#132f4a" aria-label="墨蓝笔" title="墨蓝笔"><i></i></button>
+<button class="swatch" style="--shade:#1a54bd" data-pen="#1a54bd" aria-label="蓝笔" title="蓝笔"><i></i></button>
+<button class="swatch" style="--shade:#bf3c29" data-pen="#bf3c29" aria-label="红笔" title="红笔"><i></i></button>
+<select id="nib" aria-label="笔宽"><option value="2.3">细笔</option><option value="3.9" selected>中笔</option><option value="6.5">粗笔</option></select>
+<button id="rubber">橡皮</button><span class="sep"></span><button id="undo">↶ 撤销</button><button id="redo">↷ 重做</button><button class="warn" id="clear">清本页</button>
+<label title="手掌和手指接触纸面时不落墨"><input type="checkbox" id="penOnly">仅触控笔</label>
+<div class="grow"></div>
+<button data-mode="a">答题</button><button data-mode="s">草稿</button><button data-mode="both" id="dualMode">双页</button>
+</div>
+<div id="panes"></div>
+<div class="ink-foot"><span id="inkStatus" role="status"></span><span class="compact-hide" id="saveWhere">从纸边上下滑动 · 草稿默认不提交</span></div>
+<dialog id="inkConfirm"><h3>清空当前纸页？</h3><p id="confirmLabel"></p><form method="dialog"><button value="cancel" autofocus>取消</button><button class="warn" value="yes">确定清空</button></form></dialog>
+<section id="outbox" hidden aria-label="待批改箱">
+<div class="review-head"><button id="outBack">‹ 返回</button><b>答卷箱</b><div class="grow"></div><span id="batchCount"></span></div>
+<div class="review-inner">
+<div class="review-box">
+<h3>先交卷，稍后统一批改</h3>
+<p id="boxTip"></p>
+<p class="inknote">笔迹和交卷快照分开保存。继续写不会改变已交的版本。新版本提交后，旧版仍可展开查看，默认只勾选每课最新的待批答卷。</p>
+<div id="cloudPanel">
+<div class="actions"><b id="accountState">本机模式</b><button id="account">登录云端</button><button id="syncAll">同步全部答卷</button></div>
+<p>首次使用请登录已有的练习账号。同步会上传并取回全部已交快照、附带的草稿与反馈，不受勾选影响。手写原稿、学习进度和自行核对标记仅保存在本机。同步不调用 AI。</p>
+<p id="cloudNote" role="status"></p></div>
+<div class="actions"><button id="allNew">选最新待批</button><button id="clearSelect">取消选择</button><button id="markRead">标记为已自行核对</button></div>
+</div>
+<div id="outList"></div>
+<div class="review-box" id="batchControls">
+<p class="sub">连接只核对登录和服务状态。点「统一批改」才会逐份把勾选的答卷、备注、对应题目和参考解法交给 OpenAI，按 API 用量计费。每分钟最多 8 份，每 24 小时最多 30 份。请保持页面打开，批改后可再同步反馈。</p>
+<div class="actions"><button id="batchConnect">1　连接 AI</button><button class="primary" id="batchGrade" disabled>2　统一批改</button><button id="batchStop" hidden>本份结束后停止</button></div>
+<p id="batchStatus" role="status"></p>
+</div>
+</div></section>
+<div id="sentToast" hidden role="status"><span id="sentText"></span><button id="sentBox">查看答卷箱</button><button id="sentNext">下一天 →</button><button id="sentClose" aria-label="关闭提示">✕</button></div>
+<section id="review" hidden aria-label="交卷与反馈">
+<div class="review-head"><button id="editInk">‹ 返回书写</button><b id="reviewDay"></b><div class="grow"></div><button id="seeHistory">查看批改</button></div>
+<div class="review-inner">
+<div id="handoff">
+<div class="review-box"><h3>核对提交内容</h3><p id="reviewQuestion"></p><label style="display:block;margin-top:14px"><input id="withScratch" type="checkbox">附上草稿，仅供理解思路</label>
+<p class="inknote">自动跳过空白页，底格不会发给 AI。可以逐页保存图片，或在 iPad 上长按图片存储。</p></div>
+<div id="proofs"></div>
+<div class="review-box">
+<label for="markupNotes"><b>补充或纠正识别结果</b>（选填）</label>
+<textarea id="markupNotes" maxlength="600" placeholder="例如，第 2 行写的是 x²，不是 x₂。"></textarea>
+<p class="sub" id="privacy"></p>
+<div id="aiNotice" role="status"></div>
+<div class="actions"><button id="savePreview" class="primary">提交到待批改箱</button><button id="linkAI" class="primary">1　连接 AI</button><button id="grade" class="primary" disabled>2　确认上传并批改</button><button id="shareInk">分享图片</button></div>
+</div></div>
+<div id="records" class="review-box"><div class="row"><h3>本题批改记录</h3><button id="continueEdit">继续订正</button></div><p class="sub">最近 5 次反馈保存在本机。先核对识别原文，再看首处错误。AI 可能看错符号。</p><div id="gradeList"></div></div>
+</div></section>
+<dialog id="loginSheet" aria-labelledby="loginTitle">
+<form id="loginForm" method="dialog">
+<h3 id="loginTitle">登录私人答卷箱</h3>
+<p class="sub">使用已授权的练习账号即可。登录不会上传答卷。仅限自己的设备，退出后本机笔迹和快照仍会保留。</p>
+<label>邮箱<input id="loginEmail" type="email" inputmode="email" autocomplete="username" required autofocus></label>
+<label>密码<input id="loginPassword" type="password" autocomplete="current-password" required></label>
+<p id="loginError" role="alert"></p>
+<div class="actions"><button type="submit" id="loginSubmit" class="primary">登录</button><button type="button" id="loginCancel">取消</button></div>
+</form></dialog>
+</section>
+<script src="cloud.js"></script>
+<script src="lessons.js"></script>
+<script src="calculus.js"></script>
+<script src="ink.js"></script>
+</body>
+</html>
